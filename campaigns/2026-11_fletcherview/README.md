@@ -33,6 +33,7 @@ Rscript campaigns/2026-11_fletcherview/02_water_and_basemap.R   # needs internet
 Rscript campaigns/2026-11_fletcherview/03_design_grid.R
 Rscript campaigns/2026-11_fletcherview/04_fetch_v6_layers.R  # needs internet
 Rscript campaigns/2026-11_fletcherview/05_design_hectares.R
+Rscript campaigns/2026-11_fletcherview/07_build_field_map.R  # simple QField map for the v5 points
 Rscript campaigns/2026-11_fletcherview/06_prepare_wimp_deployments.R  # after the field days
 ```
 
@@ -266,6 +267,21 @@ day, in place of the hectare it is for, and with the same cameras. Each at-risk
 hectare's field note names its backup, and each backup's note names the hectare it
 replaces. The backups are their own dashed layer in QField and the PDF, and the
 deployments drop-down lists their IDs. The creek is drawn on every map.
+
+## Field map for deploying at the v5 points
+
+Deployment targets the v5 points. In QField on iOS, four layers of the full
+`qfield_v8` project opened as invalid: v5 points, v4 grid, tracks and the cadastral
+parcel. The files were valid on the computer and matched the layers that drew, so the
+cause is not known. `07_build_field_map.R` builds a smaller project,
+`outputs/qfield_v8_field/` (zipped as `qfield_v8_field.zip`), from the layers 05 writes.
+
+It keeps the v5 points, tracks, the parcel, the flux tower, the A2O recorders, the NVIS
+subgroups and both basemaps. It drops the RE polygons, the v4 grid, the v8 hectares,
+their backups and camera guides, and the creek line. The read-only layers are GeoJSON,
+which QField reads without SQLite. Only `deployments` is a GeoPackage. To log a camera,
+add a point to `deployments`, pick its v5 `point_id` from the drop-down and type the
+`deployment_id` used in EpiCollect. `recorded_at` fills with the phone's time.
 
 ## Decisions log
 
