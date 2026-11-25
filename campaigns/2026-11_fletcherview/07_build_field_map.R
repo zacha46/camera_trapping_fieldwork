@@ -26,8 +26,12 @@ source(here("campaigns", "2026-11_fletcherview", "v6_site_config.R"))
 source(here("R", "qgis_layer_xml.R"))
 source(here("R", "write_qgis_project.R"))
 
+### Build the bare test map, or the full field map?
+## TRUE writes only the v5 points and the Esri imagery, to check that QField draws them
+v5_only_test <- TRUE
+
 ## name of this field map, stamped on the folder, project and zip
-field_version <- paste0(design_version, "_field")
+field_version <- paste0(design_version, ifelse(v5_only_test, "_v5test", "_field"))
 # where the full QField project from 05 sits
 source_dir <- file.path(campaign_dir, "outputs", paste0("qfield_", design_version))
 # where the field map goes
@@ -115,6 +119,8 @@ reference_layers <- list(
   a2o_recorders = a2o_recorders,
   nvis_subgroups = nvis
 ) # end reference layer list
+# if this is the bare test, keep only the v5 points
+if (v5_only_test) reference_layers <- reference_layers["v5_points"]
 # for each reference layer,
 for (lyr in names(reference_layers)) {
   # write it to a GeoJSON named after the layer, in WGS84 as GeoJSON requires
@@ -123,22 +129,28 @@ for (lyr in names(reference_layers)) {
 } # end per reference layer
 
 ## write the editable deployments layer, the only GeoPackage in the folder
-deployments_path <- file.path(field_dir, "deployments.gpkg")
-st_write(deployments, deployments_path, layer = "deployments", quiet = TRUE)
-# grab the geometry type GDAL recorded for it
-deployments_type <- as.character(st_layers(deployments_path)$geomtype[[1]])
-# if it is not a point layer,
-if (!deployments_type %in% c("Point", "3D Point")) {
-  # stop because QField only offers to add points to a layer declared as points
-  stop("deployments.gpkg was written as '", deployments_type, "', not Point, in ",
-       "07_build_field_map.R.\n",
-       "Check that the deployments geometry is built with st_point() before writing.")
-} # end geometry type check
+# if this is the full field map, not the bare test,
+if (!v5_only_test) {
+  # write it next to the project
+  deployments_path <- file.path(field_dir, "deployments.gpkg")
+  st_write(deployments, deployments_path, layer = "deployments", quiet = TRUE)
+  # grab the geometry type GDAL recorded for it
+  deployments_type <- as.character(st_layers(deployments_path)$geomtype[[1]])
+  # if it is not a point layer,
+  if (!deployments_type %in% c("Point", "3D Point")) {
+    # stop because QField only offers to add points to a layer declared as points
+    stop("deployments.gpkg was written as '", deployments_type, "', not Point, in ",
+         "07_build_field_map.R.\n",
+         "Check that the deployments geometry is built with st_point() before writing.")
+  } # end geometry type check
+} # end deployments condition
 
-## copy the two basemaps from the full project
+## copy the basemaps from the full project
 # name the QTopo 1:25k basemap and the satellite imagery, for checking tracks offline
 basemaps <- c("qtopo_basemap.tif", "esri_imagery.tif")
-# copy both, noting which ones made it
+# if this is the bare test, keep only the imagery
+if (v5_only_test) basemaps <- "esri_imagery.tif"
+# copy them, noting which ones made it
 copied <- file.copy(file.path(source_dir, basemaps), file.path(field_dir, basemaps))
 # if either did not copy,
 if (!all(copied)) {
@@ -206,6 +218,13 @@ qgis_layers <- list(
   qgis_layer_xml("qtopo_basemap", "QTopo 1:25k basemap", "./qtopo_basemap.tif", st_crs(crs_utm),
                  list(kind = "raster"))
 ) # end layer list
+# if this is the bare test, draw only the v5 points over the imagery
+if (v5_only_test) {
+  # grab the ID of every layer described above
+  layer_ids <- vapply(qgis_layers, function(l) l$id, character(1))
+  # and keep just the two
+  qgis_layers <- qgis_layers[layer_ids %in% c("v5_points", "esri_imagery")]
+} # end bare test condition
 
 ## open on the property, with a little margin
 bb <- st_bbox(st_transform(boundary, crs_utm))
