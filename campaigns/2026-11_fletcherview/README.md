@@ -34,6 +34,7 @@ Rscript campaigns/2026-11_fletcherview/03_design_grid.R
 Rscript campaigns/2026-11_fletcherview/04_fetch_v6_layers.R  # needs internet
 Rscript campaigns/2026-11_fletcherview/05_design_hectares.R
 Rscript campaigns/2026-11_fletcherview/07_build_field_map.R  # simple QField map for the v5 points
+Rscript campaigns/2026-11_fletcherview/08_v5_point_files.R  # v5 CSV, KML and a QField load test
 Rscript campaigns/2026-11_fletcherview/06_prepare_wimp_deployments.R  # after the field days
 ```
 
