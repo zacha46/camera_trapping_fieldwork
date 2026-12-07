@@ -78,7 +78,31 @@ are never committed.
 
 ## Field map in QField
 
-*To be written once the QGIS-built map has opened on the phone.*
+`03_build_field_map.R` builds one folder, `outputs/qfield_map_v1/`, zipped as
+`qfield_map_v1.zip`. R gathers every planning layer into one GeoPackage and copies the
+imagery and QTopo basemap beside it. It then runs `03_build_field_map.py` in the Python
+that ships with QGIS, which arranges, styles and labels the layers and saves two
+projects:
+
+| Project | Layers |
+|---|---|
+| `fletcherview_full.qgz` | every layer: v4 grid, v5 points, v8 hectares, guides and backups (off at the start, to compare strategies), NVIS, regional ecosystems, tracks, Lolworth Creek, parcel, tower, A2O recorders, deployments, imagery and QTopo |
+| `fletcherview_field.qgz` | what is needed to find sites and record cameras: v5 points, NVIS, tracks, Lolworth Creek, parcel, tower, A2O recorders, deployments, imagery and QTopo |
+
+To use it, import the zip in QField ("Import project from ZIP" on iOS) and open either
+project; both write to the same `deployments` layer. To log a camera, add a point to
+`deployments` and type its `point_id`, the same ID used in EpiCollect. Every other layer
+is read-only.
+
+Before zipping, the Python file reopens both projects and stops if any layer is invalid.
+ZDA confirmed on 7 December 2026 that both projects open in QGIS desktop and in QField
+on iOS, with every layer showing and toggling.
+
+**Tracks are the weak layer.** OpenStreetMap and the Queensland roads and tracks layer
+cover almost none of the station's tracks. Microsoft's road lines mined from satellite
+imagery (2025) were checked and added nothing on the parcel. The many tracks visible on
+the imagery were not traced. The guide makes track data a priority for future
+campaigns.
 
 ## How the plan was made
 
@@ -191,11 +215,19 @@ close in the wet season and cut off three hectares. Each has a backup on the tow
 to be used only if the crossing is closed.
 
 **2026-11-25 and 26: the field map on the phone.** QField on iOS would not show the v5
-points, flux tower, tracks or cadastral parcel from any project file written by R. In
-the field, the team used two files: a GeoPackage of the v5 points, A2O recorders and an
-editable deployments layer to record cameras, and the earlier QField project to see the
-NVIS subgroups. Because the two maps could not be combined, the map is now built by
-QGIS itself (see "Field map in QField").
+points, flux tower, tracks or cadastral parcel from any project file written by R. The
+cause was never found. A GeoPackage opened directly in QField showed points, but not
+when it also held imagery. In the field, the team therefore used two files: a GeoPackage
+of the v5 points, A2O recorders and an editable deployments layer to record cameras,
+and the earlier QField project to see the NVIS subgroups.
+
+**2026-12-07: the field map is built by QGIS (ZDA with Claude Code).** QGIS desktop is
+now installed, so QGIS writes the project files instead of R. Every layer carries an
+explicit geometry type, and the tracks layer no longer mixes the v5 points in with its
+lines. One import now holds a full and a streamlined project, and both work on the
+phone (see "Field map in QField"). The rule for every campaign: build QField projects
+with QGIS, check every layer is valid on the computer, then test on the phone before
+relying on the map.
 
 **2026-12-07: back from the field; folder stripped to what was used (ZDA with Claude
 Code).** Deployment followed access tracks and gates, with one camera per site 800 m to
