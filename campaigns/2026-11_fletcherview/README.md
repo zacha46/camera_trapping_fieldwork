@@ -18,6 +18,8 @@ summary tables in `outputs/`, not in this file:
   hectares and their backups, and the comparison of the v4 grid, v5 points and v8
   hectares.
 - `epicollect_qc_summary_v1.csv`: checks on the EpiCollect export.
+- `deployment_summary_v1.csv`: cameras deployed in each group, with first and last
+  deployment days.
 - `fletcherview_v8.pdf`: maps of the final plan over imagery, with its tables.
 
 The method used here, rewritten for any landscape, is in
@@ -49,8 +51,9 @@ Each camera was recorded twice:
   again and the deployments can be mapped.
 
 The QField record is `data/raw/qfield/qfield_deployments_20261207.gpkg`. It is cleaned
-and joined to EpiCollect separately, ahead of the WIMP upload. The deployment counts
-will go into a summary table once that cleaning is done.
+and joined to EpiCollect separately, ahead of the WIMP upload. The cleaned deployment
+table is `data/processed/full_deployments_20261207.csv`, and the camera counts by group
+are in `outputs/deployment_summary_v1.csv`.
 
 ## How to run
 
@@ -62,6 +65,7 @@ Rscript campaigns/2026-11_fletcherview/01_wind_footprint.R
 Rscript campaigns/2026-11_fletcherview/02_water_and_basemap.R   # needs internet and a system GDAL
 Rscript campaigns/2026-11_fletcherview/03_build_field_map.R      # needs QGIS desktop
 Rscript campaigns/2026-11_fletcherview/04_prepare_wimp_deployments.R  # after the field days
+Rscript campaigns/2026-11_fletcherview/05_deployed_camera_map.R  # after 04
 ```
 
 `02_water_and_basemap.R` reads the QTopo GeoPDFs with the command-line GDAL tools,
@@ -103,6 +107,18 @@ cover almost none of the station's tracks. Microsoft's road lines mined from sat
 imagery (2025) were checked and added nothing on the parcel. The many tracks visible on
 the imagery were not traced. The guide makes track data a priority for future
 campaigns.
+
+## Map of the deployed cameras
+
+`05_deployed_camera_map.R` maps the cameras as deployed, read from the cleaned
+deployment table, for the landholder, the team and the retrieval trip. It writes three
+files to `outputs/`, all ignored by git:
+
+| File | Use |
+|---|---|
+| `fletcherview_deployed_cameras_v1.png` | to share: every camera over the imagery, standard sites labelled by site ID and the core hectare as one labelled cluster, with the parcel, flux tower, legend and a 1 km scale bar |
+| `fletcherview_deployed_cameras_v1.tif` | the same picture as a GeoTIFF, which QField places on its map like a basemap |
+| `fletcherview_deployed_cameras_v1.gpkg` | one point per camera, which opens on its own in QField; tapping a camera shows its ID, camera, feature, height, heading, start time and who set it |
 
 ## How the plan was made
 

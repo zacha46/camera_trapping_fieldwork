@@ -81,6 +81,8 @@ campaigns/*/outputs/*.gpx
 # QField project folders and their zips, built locally by 03_build_field_map.R
 campaigns/*/outputs/qfield_*/
 campaigns/*/outputs/*.zip
+# maps and layers of where cameras were actually deployed, from NN_deployed_camera_map.R
+campaigns/*/outputs/*deployed_cameras*
 campaigns/*/data/processed/*.gpkg
 # dont need old outputs
 campaigns/*/outputs/OLD/*
