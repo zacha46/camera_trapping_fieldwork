@@ -31,7 +31,7 @@ The short version of the code rules, which does not replace reading the guides:
   pipe chains and in failure-scenario checks. Never hoist them into a block.
 - `here()` for every path.
 - No hard-coded derived number in prose. Every quotable result is written by a
-  script to a `*_summary_vN.csv` in that campaign's `outputs/`, and READMEs point
+  script to a `*_summary_<YYYYMMDD>.csv` in that campaign's `outputs/`, and READMEs point
   there. Design *inputs* (grid spacing, bearing ranges) are decisions, not results,
   and may be stated.
 - Heavy commenting is expected. Assume the reader knows ecology and is rusty on R.
@@ -111,7 +111,7 @@ campaigns/<YYYY-MM_site>/
   NN_<step>.R              numbered scripts, run in order
   data/raw/                inputs (ignored except README.md)
   data/processed/          intermediate files written by the scripts
-  outputs/                 gpkg, kml, csv, figures, versioned _vN
+  outputs/                 gpkg, kml, csv, figures, versioned _YYYYMMDD
 ```
 
 There is no build system and no test suite. Scripts are run top to bottom with
@@ -130,9 +130,13 @@ Scripts load the helpers with `source(here::here("R", "<file>.R"))`, one line ea
 
 ### Output versioning
 
-Every output carries a design version suffix (`_v1`, `_v2`, ...) set once at the top
-of the script that writes it. A change to design rules bumps the version and is
-logged in the campaign README; old versions are not overwritten.
+Every output carries a version suffix: the date its rules were settled, written
+`_YYYYMMDD` and set once at the top of the script that writes it as a fixed string,
+not `Sys.Date()`, so a rerun reproduces the same files. A change to the rules sets a
+new date and is logged in the campaign README; old versions are not overwritten.
+Dates replace the earlier `_v1`, `_v2`, ... suffixes, because separate numbering per
+script made it unclear which outputs belonged together. Outputs already written with
+`_vN` keep their names.
 
 ### Campaign-specific knowledge
 

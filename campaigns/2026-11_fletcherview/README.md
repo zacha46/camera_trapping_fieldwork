@@ -17,10 +17,16 @@ summary tables in `outputs/`, not in this file:
   `design_mcp_v8.csv`: the final plan. These are parcel and subgroup areas, the
   hectares and their backups, and the comparison of the v4 grid, v5 points and v8
   hectares.
-- `epicollect_qc_summary_v1.csv`: checks on the EpiCollect export.
+- `epicollect_corrections_20261207.csv`: every value corrected in the EpiCollect
+  export, with its old and new value.
+- `epicollect_qc_summary_20261207.csv`: checks on the corrected EpiCollect export.
 - `deployment_summary_v1.csv`: cameras deployed in each group, with first and last
   deployment days.
 - `fletcherview_v8.pdf`: maps of the final plan over imagery, with its tables.
+
+Outputs written from December 2026 onwards carry the date their rules were settled
+(`_YYYYMMDD`) instead of a `_vN` number. The planning outputs keep their `_v1` and
+`_v8` names.
 
 The method used here, rewritten for any landscape, is in
 [`templates/deployment_planning_guide.md`](../../templates/deployment_planning_guide.md).
@@ -50,10 +56,32 @@ Each camera was recorded twice:
 - in **QField**, which holds a point and its `point_id`, so the camera can be found
   again and the deployments can be mapped.
 
-The QField record is `data/raw/qfield/qfield_deployments_20261207.gpkg`. It is cleaned
-and joined to EpiCollect separately, ahead of the WIMP upload. The cleaned deployment
-table is `data/processed/full_deployments_20261207.csv`, and the camera counts by group
-are in `outputs/deployment_summary_v1.csv`.
+The QField record is `data/raw/qfield/qfield_deployments_20261207.gpkg`. EpiCollect is
+the record of where each camera is, because it stores the accuracy of each GPS fix;
+QField served only as a check on it. The corrected deployment table is
+`data/processed/full_deployments_20261207.csv`, and the camera counts by group are in
+`outputs/deployment_summary_v1.csv`.
+
+### Settings shared by every camera
+
+Every camera was a Bushnell set the same way. The Camtrap DP fields among these settings
+are written on every deployment, even though they do not vary, so the database can
+compare them across projects:
+
+- camera delay: 5 s;
+- camera model: not yet known (see "Open items").
+
+The settings below are not Camtrap DP fields. They are recorded here once and left off
+the WIMP deployments, so no deployment carries a tag identical on every camera:
+
+- photos per trigger: 3;
+- flash: low-glow (red infrared);
+- batteries: alkaline;
+- trigger sensitivity: the camera's baseline, which cannot be changed;
+- no python locks were used.
+
+The SD card in each camera carries the camera's number, so the SD card number is
+dropped as a duplicate of the camera ID.
 
 ## How to run
 
@@ -73,9 +101,11 @@ because the GDAL bundled with the CRAN builds of sf and terra cannot read PDFs. 
 macOS, `brew install gdal` provides them. Its outputs are cached in `data/processed/`.
 
 `04_prepare_wimp_deployments.R` reads the EpiCollect deployment export from
-`data/raw/epicollect/` and writes WIMP upload rows to `data/processed/`. It posts
-nothing: the rows go to `sync_wimp_deployments()` in camDB's `code_monitor_crosswalk`,
-dry run first.
+`data/raw/epicollect/`, corrects it and writes WIMP upload rows to `data/processed/`.
+It sources `sync_wimp_deployments()` from camDB's `code_monitor_crosswalk`, at the
+local path set in `camdb_repo` at the top of the script. It posts to WIMP only when `run_live_wimp_post` is
+`TRUE`. The sync sends only the deployments the project does not already hold, so a
+rerun is safe. The API key is read from the `WIMP_API_TESTING` environment variable.
 
 Coordinate-bearing files (GeoPackages, the QField project, point tables) stay local and
 are never committed.
@@ -252,13 +282,45 @@ failed field-map scripts and all superseded outputs were removed. They remain in
 git history. The method, updated with what the field showed, is in
 `templates/deployment_planning_guide.md`.
 
+**2026-12-07: the EpiCollect export corrected and sent to WIMP (ZDA with Claude
+Code).** The script corrects the export before converting it, and every change is
+listed in `outputs/epicollect_corrections_20261207.csv`. Each correction names the
+value it expects to replace, so an entry later fixed in EpiCollect stops the script
+instead of being overwritten.
+
+- Camera heights. The form refused heights under 1 m while the low cameras went out,
+  so the team entered 1 m (or 0 m) and typed the real height in the comments. The
+  heights are taken from the comments, and the notes are removed from them.
+- Camera IDs are `AWT` plus the camera number, and "Elisa" is corrected to "Elise".
+- Standard site IDs follow `FV##_YYYYMMDD`, with the date taken from the form's start
+  date. The rule also corrected one ID typed with the wrong deployment date.
+- The core-hectare cameras go in their own deployment group,
+  `Fletcherview_core_hectare_2026-11`, because they are a separate trial.
+- The shared camera settings are filled or dropped as described under "Settings shared
+  by every camera".
+- QField was compared with EpiCollect by nearest neighbour, and every QField point
+  paired one to one with a deployment. FV03 is the exception that matters: its two
+  positions disagree by far more than GPS error. The EpiCollect fix lies nearer mapped
+  water, which matches its comment "Near River", so it is kept until ZDA confirms it.
+- Bait did not reach WIMP at first. camDB looked up each bait label through a WIMP route
+  that has since been removed, so every deployment failed. camDB was fixed to match
+  the current API, and the deployments were then sent to the test project.
+- Camera delay is not yet sent to WIMP, because camDB does not map that field. It is
+  kept in the full deployment table.
+- Outputs now carry the date their rules were settled instead of `_vN`. The
+  `epicollect_qc_summary_v1.csv` written from a test export was removed.
+
 ## Open items
 
-- **Clean the QField record before joining it to EpiCollect.** Its `point_id` values
-  mix suffixes (`FV02`, `FV05_deploy`, `FV17_deployed`), and one ID appears twice. The
-  A2O layer in the export also holds one more point than the four recorders.
-- **Location ID format for WIMP.** Field IDs must match between QField and EpiCollect
-  and be unique within the campaign.
+- **QField `point_id`s are not standardised.** They mix suffixes (`FV02`,
+  `FV05_deploy`, `FV17_deployed`), and the second `FV17_deployed` is FV18. They need
+  fixing only if the QField record is kept beside EpiCollect. The A2O layer in the
+  export also holds one more point than the four recorders.
+- **Core-hectare location IDs** (`Core_hectare_cam1` to `cam4`) do not yet follow a
+  dated format.
+- **Confirm FV03's position** on the retrieval trip.
+- **Camera model.** Look up the Bushnell model and fill `camera_model` in
+  `04_prepare_wimp_deployments.R`.
 - **The EpiCollect form JSON in the repo is stale.** The live form was edited in the
   web builder.
 - **Retrieval.** A retrieval form is needed before retrieval, about late February 2027.
