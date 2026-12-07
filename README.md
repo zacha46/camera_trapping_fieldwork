@@ -14,7 +14,7 @@ than one campaign needs live in `R/`. To plan a new survey, start from
 
 ## Getting started
 
-The scripts use `tidyverse`, `sf`, `terra`, `here` and `ncdf4`, installed in your
+The scripts use `tidyverse`, `sf`, `terra`, `here`, `ncdf4` and `xml2`, installed in your
 usual R library.
 
 Raw inputs are not in the repository. Each campaign's `data/raw/README.md` lists what

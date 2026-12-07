@@ -63,7 +63,7 @@ report a dirty tree rather than committing someone else's work in progress.
 ### Dependencies
 
 R only. The approved set is `tidyverse`, `sf`, `terra`, `here`, `ncdf4` (or
-`tidync`). **Ask before adding any other package**, even a small one.
+`tidync`), `xml2`. **Ask before adding any other package**, even a small one.
 
 Packages come from Zach's single system R library. Do not set up `renv`, a
 project-level library, an `.Rprofile` or any other per-project package management.
