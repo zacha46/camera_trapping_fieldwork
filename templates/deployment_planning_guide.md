@@ -5,9 +5,9 @@ sites to carrying a working map on the phone. It distils the November 2026 Fletc
 campaign. The [Fletcherview README](../campaigns/2026-11_fletcherview/README.md) is the
 worked example: it records what was planned, what happened in the field and why.
 
-The central lesson from Fletcherview: **cameras go where you can drive or walk, so
-access tracks decide the design.** A plan drawn without tracks will be redrawn on the
-day.
+The central lesson from Fletcherview: **cameras are deployed primarily where you can
+drive (4WD), with walking tracks as backup, so access tracks heavily influence the
+design.** A plan drawn without tracks will be redrawn on the first day in the field.
 
 ## 1. Start from the target species
 
@@ -24,9 +24,9 @@ Record the targets in the campaign README.
 
 ## 2. Find the tracks: the first priority
 
-Track data is the hardest input to find and the one that shapes the design most. Give
-it time before choosing sites. Work down this triage, and keep every source as its own
-layer so its reliability is visible on the map.
+Track data can be some of the hardest input to find and the one that shapes the
+design most. Give it time before choosing sites. Work down this triage, and keep
+every source as its own layer so its reliability is visible on the map.
 
 1. **Ask the landholder or manager for their map.** Station, park and forestry managers
    often hold maps of tracks, fences and gates. They are also the only source of gate
@@ -59,16 +59,23 @@ layer so its reliability is visible on the map.
    much easier. Do this on every scouting and deployment day.
 
 Treat every mapped track as a candidate until it is driven, and note fences and gates
-as they are found.
+as they are found, ideally using location context pins saved to the relevant QField map.
 
 ## 3. Choose the sites
 
-- **Sites sit on access tracks**, or a short walk from one, including tracks along
-  fences with gate access. A camera that cannot be reached again cannot be retrieved.
-- **Space sites 800 m to 1 km apart.**
+- **Sites sit on access tracks**, or a short (~ 100 m) walk from one, including tracks
+  along fences with gate access. A camera that cannot be reached again cannot be retrieved.
+- **Space sites 800 m to 1 km apart.** Generally speaking, spacing is as the bird flies, not by
+  the distance travelled along roads. However, using a vehicle's odometer to determine distance
+  can be very handy in the field, and should be used in conjunction with the distances measured
+  by QField. Spacing generally tends to be smaller in smaller landscapes, and larger in larger
+  landscapes. Ideally, camera spacing is informed by the target species (e.g., should be spaced
+  so each camera sits in the home range of one individual), so these guidelines apply to
+  community sampling rather than targeted surveys.
 - **Stratify the sites across vegetation types.** Use the NVIS Major Vegetation
   Subgroups (or a finer local map) and spread sites across the subgroups the tracks
-  reach.
+  reach. Other stratifications (e.g., across fire severity) work as well, but they must
+  be defined by the project objectives and goals.
 - **Keep backup sites.** These are used when a primary site cannot be reached, for
   example a creek crossing that closes in the wet season, or when spare cameras are left
   over. Rank them before the trip.
@@ -80,10 +87,11 @@ as they are found.
 
 The standard unit is a **paired site**: one camera on the track and one about 50 m into
 the bush, each with its own deployment settings, so detections can be compared between
-the two placements. The spacing between cameras may vary with the ground.
+the two placements. The spacing between paired cameras may vary ± 15 m and the deployment
+settings (e.g., angles, height, detection distance, etc) may vary between the paired cameras.
 
 The design extends to three or more cameras per site when the target species call for
-them:
+them. Examples include, but are not limited to, the following:
 
 - **small mammals**: a camera mounted vertically, facing down at a bait station;
 - **reptiles**: cameras along drift fences, or set to timelapse.
@@ -137,6 +145,9 @@ a QGIS project file from R: those projects loaded with invalid layers on iOS.
   EpiCollect. Each ID must be unique within the campaign, because WIMP matches
   deployments by location name. At Fletcherview, mixed suffixes (`FV02`, `FV05_deploy`,
   `FV17_deployed`) and a repeated ID had to be cleaned afterwards.
+    - **Note:** If you have a team of at least 4 individuals, it is possible to split up
+      where one pair deploys even-numbered sites, while the second team deploys the odd-
+      numbered sites, thus covering more ground in less time.
 - **Record tracks as they are driven** (section 2, step 4), and note gates and tracks
   that do not exist.
 
@@ -144,8 +155,13 @@ a QGIS project file from R: those projects loaded with invalid layers on iOS.
 
 1. Export the QField project from the phone and file its GeoPackage under the
    campaign's `data/raw/qfield/`.
-2. Download the EpiCollect export into `data/raw/epicollect/` and prepare the WIMP
+2. Create a project on the [WildObs Image Management Platform](https://wimp.wildobs.org.au/projects)
+   (WIMP), so the deployments are ready to receive images when the cameras are collected.
+3. Download the EpiCollect export into `data/raw/epicollect/` and prepare the WIMP
    upload with the campaign's WIMP script (Fletcherview: `04_prepare_wimp_deployments.R`).
-3. Fold the recorded tracks into the campaign's track layer for the retrieval trip and
-   for the next campaign at the same site.
-4. Add what happened in the field to the campaign README's decisions log.
+   Send the cleaned deployment records to WIMP with `post_wimp_deployment()`, which lives
+   in camDB's `code_monitor_crosswalk/R/`.
+4. Fold the recorded tracks into the campaign's track layer for the retrieval trip and
+   for the next campaign at the same site. Make a deployment map of where the true cameras are
+   located, so it can be shared with land managers and the retrieval team.
+5. Add what happened in the field to the campaign README's decisions log.
