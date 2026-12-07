@@ -3,7 +3,7 @@
 ## Two inputs the design and the field map need, built once and cached in
 ## data/processed/:
 ##   (1) Queensland Government hydrography around the station: the mapped river and
-##       creek channels, which set the wet-season water rule in 03_design_grid.R,
+##       creek channels, which set the wet-season water rule of the v4 grid design,
 ##       plus dams and watercourse lines for context;
 ##   (2) a QTopo 1:25k basemap mosaicked from the two sheets covering the station,
 ##       used as the background of the preview figure and the QField map.

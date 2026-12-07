@@ -3,13 +3,14 @@
 A reusable R workflow for planning, deploying, uploading and retrieving camera trap
 (and other sensor) surveys. Each field campaign has its own folder under `campaigns/`
 with numbered scripts and a README that logs its design decisions. Helpers that more
-than one campaign needs live in `R/`.
+than one campaign needs live in `R/`. To plan a new survey, start from
+[`templates/deployment_planning_guide.md`](templates/deployment_planning_guide.md).
 
 ## Campaigns
 
 | Campaign | Site | Status |
 |---|---|---|
-| [`2026-11_fletcherview`](campaigns/2026-11_fletcherview/README.md) | TERN Fletcherview Tropical Rangeland SuperSite, QLD | design v4; QField field map built |
+| [`2026-11_fletcherview`](campaigns/2026-11_fletcherview/README.md) | TERN Fletcherview Tropical Rangeland SuperSite, QLD | deployed Nov 2026; retrieval about Feb 2027 |
 
 ## Getting started
 
@@ -25,7 +26,6 @@ the repository root, for example:
 ```sh
 Rscript campaigns/2026-11_fletcherview/01_wind_footprint.R
 Rscript campaigns/2026-11_fletcherview/02_water_and_basemap.R
-Rscript campaigns/2026-11_fletcherview/03_design_grid.R
 ```
 
 ## Coordinates and imagery
