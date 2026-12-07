@@ -78,6 +78,9 @@ campaigns/*/outputs/*.gpkg
 campaigns/*/outputs/*.kml
 campaigns/*/outputs/*points*.csv
 campaigns/*/outputs/*.gpx
+# QField project folders and their zips, built locally by 03_build_field_map.R
+campaigns/*/outputs/qfield_*/
+campaigns/*/outputs/*.zip
 campaigns/*/data/processed/*.gpkg
 # dont need old outputs
 campaigns/*/outputs/OLD/*

@@ -71,6 +71,13 @@ GDAL tools built with PDF support (macOS: `brew install gdal`), because the GDAL
 with the CRAN builds of sf and terra cannot read PDFs. Only `build_qtopo_basemap()`
 calls them; everything downstream reads the GeoTIFF it writes.
 
+A second system dependency builds the QField maps: QGIS desktop (macOS: the app from
+qgis.org in `/Applications`). A campaign's `NN_build_field_map.R` runs a short PyQGIS file
+in the Python that ships with QGIS, so QGIS itself writes the project files. Never
+hand-write a `.qgs` from R: those projects loaded as invalid layers in QField on iOS.
+That PyQGIS file is the only Python in the repo, and it only arranges and styles layers;
+the data work stays in R.
+
 ## Public repo, sensitive coordinates
 
 This repository is public. Raw coordinates of sensitive species records never go

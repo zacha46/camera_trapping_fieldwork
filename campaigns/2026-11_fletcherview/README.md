@@ -60,6 +60,7 @@ From the repository root, after placing the raw inputs listed in
 ```sh
 Rscript campaigns/2026-11_fletcherview/01_wind_footprint.R
 Rscript campaigns/2026-11_fletcherview/02_water_and_basemap.R   # needs internet and a system GDAL
+Rscript campaigns/2026-11_fletcherview/03_build_field_map.R      # needs QGIS desktop
 Rscript campaigns/2026-11_fletcherview/04_prepare_wimp_deployments.R  # after the field days
 ```
 
