@@ -63,10 +63,14 @@ report a dirty tree rather than committing someone else's work in progress.
 ### Dependencies
 
 R only. The approved set is `tidyverse`, `sf`, `terra`, `here`, `ncdf4` (or
-`tidync`), plus `renv`. **Ask before adding any other package**, even a small one.
-`renv.lock` records versions; run `renv::snapshot()` after an approved addition.
+`tidync`). **Ask before adding any other package**, even a small one.
 
-One system dependency sits outside renv: reading QTopo GeoPDFs needs the command-line
+Packages come from Zach's single system R library. Do not set up `renv`, a
+project-level library, an `.Rprofile` or any other per-project package management.
+Where package versions matter for a result, the script writes `sessionInfo()` to a
+text file beside its outputs once the script is done; don't add that by default.
+
+One system dependency sits outside R: reading QTopo GeoPDFs needs the command-line
 GDAL tools built with PDF support (macOS: `brew install gdal`), because the GDAL bundled
 with the CRAN builds of sf and terra cannot read PDFs. Only `build_qtopo_basemap()`
 calls them; everything downstream reads the GeoTIFF it writes.

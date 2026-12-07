@@ -14,10 +14,8 @@ than one campaign needs live in `R/`. To plan a new survey, start from
 
 ## Getting started
 
-```r
-# restore the package versions recorded in renv.lock
-renv::restore()
-```
+The scripts use `tidyverse`, `sf`, `terra`, `here` and `ncdf4`, installed in your
+usual R library.
 
 Raw inputs are not in the repository. Each campaign's `data/raw/README.md` lists what
 to put there and where it comes from. Then run that campaign's scripts in order from
